@@ -1,0 +1,36 @@
+name: Sync backend to Hugging Face Space
+
+# backend/ is mirrored to the Space jalkmim/predator_classifier. Needs the repository secret
+# HF_TOKEN (a Hugging Face token with write access to the Space).
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", ".github/workflows/sync-space.yml"]
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --upgrade huggingface_hub
+      - name: Upload backend/ to the Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os
+          from huggingface_hub import upload_folder
+          upload_folder(
+              folder_path="backend",
+              repo_id="jalkmim/predator_classifier",
+              repo_type="space",
+              token=os.environ["HF_TOKEN"],
+              delete_patterns=["*"],
+              ignore_patterns=["notebooks/*", "__pycache__/*", "*.pyc"],
+              commit_message=f"Sync from GitHub {os.environ['GITHUB_SHA'][:7]}",
+          )
+          PY
