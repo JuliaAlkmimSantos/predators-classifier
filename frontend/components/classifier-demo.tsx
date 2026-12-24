@@ -44,8 +44,7 @@ export function ClassifierDemo() {
       const formData = new FormData()
       formData.append("image", selectedFile)
 
-      // Call your Flask API endpoint
-      // Update this URL to match where your Flask backend is deployed
+      // Server route that forwards the image to the Hugging Face Space
       const response = await fetch("/api/classify", {
         method: "POST",
         body: formData,

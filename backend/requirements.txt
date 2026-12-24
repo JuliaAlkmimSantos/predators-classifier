@@ -1,0 +1,6 @@
+torch
+torchvision
+xgboost
+scikit-learn
+numpy
+Pillow

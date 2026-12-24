@@ -1,0 +1,49 @@
+{
+  "slug": "predators-classifier",
+  "title": "Camera Trap Predators Classifier",
+  "tagline": "Upload a camera trap image and get the species: dingo, fox or goanna. ResNet34 features, XGBoost, live on the web.",
+  "tier": "product",
+  "year": 2025,
+  "domain": "biodiversity monitoring",
+  "status": "live",
+  "repo": "https://github.com/JuliaAlkmimSantos/predators-classifier",
+  "links": {
+    "live": "https://predators-classifier-frontend.vercel.app",
+    "api": "https://huggingface.co/spaces/jalkmim/predator_classifier",
+    "notebook": "https://colab.research.google.com/github/JuliaAlkmimSantos/predators-classifier/blob/main/backend/notebooks/predators_model.ipynb",
+    "dataset": "https://lila.science/datasets/unsw-predators/"
+  },
+  "problem": "Camera traps produce thousands of images that someone has to sort by species before they are useful for monitoring. A classifier can do the first pass.",
+  "approach": "Filter the UNSW Predators COCO annotations to three species, 200 images each. Use an ImageNet-pretrained ResNet34, final layer removed, as a frozen 512-feature extractor; train XGBoost on the features with 10-fold cross-validation. Serve it as a Gradio API on Hugging Face Spaces, called from a Next.js app on Vercel.",
+  "result": "116 of 120 held-out images correct (96.7 %): dingo 37/41, fox 28/28, goanna 51/51. The ResNet34 alone, with only its last layer retrained, reached 100/120 (83.3 %). LIME shows the model looks at the animal for dingos but at the background for foxes.",
+  "limitation": "Evaluated on images from the same cameras and season as the training set, so the accuracy says little about new sites. Three of the dataset's five species; 600 images in total. The fox result is partly a background effect.",
+  "metrics": [
+    { "label": "Held-out accuracy (XGBoost)", "value": "96.7 %" },
+    { "label": "ResNet34 last layer only", "value": "83.3 %" },
+    { "label": "Training images", "value": "480 of 600" },
+    { "label": "Cold start of the free API", "value": "~1.7 min" }
+  ],
+  "figures": {
+    "confusion_matrix": "figures/confusion_matrix_xgboost.png",
+    "confusion_matrix_baseline": "figures/confusion_matrix_resnet_only.png",
+    "samples": "figures/sample_predictions.png",
+    "lime_dingo": "figures/lime_dingo.png",
+    "lime_fox": "figures/lime_fox.png"
+  },
+  "skills": [
+    { "slug": "pytorch", "category": "Modeling & Simulation", "how": "ResNet34 feature extraction and a fine-tuned baseline." },
+    { "slug": "transfer-learning", "category": "Modeling & Simulation", "how": "Frozen ImageNet backbone feeding a gradient-boosted classifier." },
+    { "slug": "xgboost", "category": "Modeling & Simulation", "how": "Multi-class softprob with 10-fold out-of-fold validation." },
+    { "slug": "model-explainability", "category": "Modeling & Simulation", "how": "LIME on the full pipeline to see what each prediction used." },
+    { "slug": "hugging-face", "category": "Deployment", "how": "Gradio Space as the inference API, synced from GitHub." },
+    { "slug": "nextjs", "category": "Visualization & Delivery", "how": "Upload UI and a server route that calls the Space." },
+    { "slug": "vercel", "category": "Deployment", "how": "Frontend hosting with automatic deploys." }
+  ],
+  "next_steps": [
+    "Test on images from camera sites not in the training set.",
+    "Add the other two species (possum, quoll) and a 'no animal' class.",
+    "Crop to the animal before classifying, to remove the fox background effect.",
+    "Report calibrated confidence instead of raw XGBoost probabilities."
+  ],
+  "lesson": "The deployed 85 MB ResNet weight file turned out to be torchvision's ImageNet weights unchanged; loading them from torchvision removed the file from the repository and the Space without changing a single prediction."
+}

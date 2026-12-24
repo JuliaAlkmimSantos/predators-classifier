@@ -1,0 +1,25 @@
+{
+  "slug": "predators-classifier",
+  "nodes": [
+    { "id": "dataset", "stage": "input", "label": "UNSW Predators (LILA)", "summary": "131 802 camera trap images, 82 sites in New South Wales, COCO Camera Traps annotations, five species.", "code": "backend/notebooks/predators_model.ipynb" },
+    { "id": "filter", "stage": "data", "label": "Annotation filter and sampling", "summary": "Keep dingo, fox, goanna; sample 200 images per species; sort into class folders; 80/20 split.", "code": "backend/notebooks/predators_model.ipynb" },
+    { "id": "resnet", "stage": "model", "label": "ResNet34 feature extractor", "summary": "ImageNet-pretrained, final layer removed, frozen. Each 224x224 image becomes 512 numbers.", "code": "backend/model.py" },
+    { "id": "baseline", "stage": "model", "label": "Baseline: ResNet34 last layer", "summary": "Retrain only the final layer for 10 epochs. 83.3 % on the held-out set; kept as the comparison.", "code": "backend/notebooks/predators_model.ipynb" },
+    { "id": "xgb", "stage": "model", "label": "XGBoost classifier", "summary": "multi:softprob on the 512 features, 10-fold cross-validation, test predictions averaged over folds. 96.7 % held-out.", "code": "backend/xgb_model.json" },
+    { "id": "lime", "stage": "audit", "label": "LIME audit", "summary": "Perturb regions of an image and see which ones drive the prediction. Dingo: the animal. Fox: the background.", "code": "backend/notebooks/predators_model.ipynb" },
+    { "id": "space", "stage": "serve", "label": "Gradio API on Hugging Face Spaces", "summary": "Endpoint /predict_fn(img) returns class probabilities. Free CPU tier, sleeps after 48 h idle.", "code": "backend/app.py" },
+    { "id": "sync", "stage": "serve", "label": "GitHub Action: sync to Space", "summary": "Every push touching backend/ uploads the folder to the Space, so GitHub is the source of truth.", "code": ".github/workflows/sync-space.yml" },
+    { "id": "route", "stage": "serve", "label": "Next.js route /api/classify", "summary": "Receives the upload, calls the Space with @gradio/client, returns predicted class and probabilities.", "code": "frontend/app/api/classify/route.ts" },
+    { "id": "ui", "stage": "output", "label": "Web app on Vercel", "summary": "Upload, result bars, model architecture, model audit with the confusion matrix and LIME.", "code": "frontend/components/" }
+  ],
+  "edges": [
+    ["dataset", "filter"], ["filter", "resnet"], ["filter", "baseline"], ["resnet", "xgb"], ["xgb", "lime"],
+    ["resnet", "space"], ["xgb", "space"], ["sync", "space"], ["space", "route"], ["route", "ui"], ["lime", "ui"]
+  ],
+  "entrypoints": {
+    "api": "python backend/app.py",
+    "cli": "python backend/model.py image.jpg",
+    "frontend": "cd frontend && npm install && npm run dev",
+    "notebook": "backend/notebooks/predators_model.ipynb"
+  }
+}

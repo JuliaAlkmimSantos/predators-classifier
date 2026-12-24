@@ -9,7 +9,6 @@ const _geistMono = Geist_Mono({ subsets: ["latin"] });
 export const metadata: Metadata = {
   title: 'Australian Predators Classifier | ML Portfolio',
   description: 'Machine learning model for identifying Australian predators (Dingo, Goanna, Fox) from camera trap images using ResNet34 and XGBoost',
-  generator: 'v0.app',
   icons: {
     icon: [
       {
