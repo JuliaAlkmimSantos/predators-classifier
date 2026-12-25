@@ -1,5 +1,8 @@
 # Camera Trap Predators Classifier
 
+**Goal 
+
+
 **Upload a camera trap image, get the species.** A web app that tells dingo, fox and goanna apart in
 images from the [UNSW Predators](https://lila.science/datasets/unsw-predators/) dataset, with the
 model's audit next to the demo so you can see where it is right and where it is cheating.
