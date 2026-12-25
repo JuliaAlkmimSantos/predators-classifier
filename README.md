@@ -1,7 +1,7 @@
 # Camera Trap Predators Classifier
 
-**Goal 
-
+**Goal**
+Explore and learn using camera trap images to train a classifier. The challenge lies in the use of camera traps that tend to produce lower quality images without a clear definition of the shape and color of the species. The first prototype did well enough, and the next step would be to feed the model only the outline of the animals to see if there is more signal to differentiate the fox and dingo with more precision.
 
 **Upload a camera trap image, get the species.** A web app that tells dingo, fox and goanna apart in
 images from the [UNSW Predators](https://lila.science/datasets/unsw-predators/) dataset, with the
